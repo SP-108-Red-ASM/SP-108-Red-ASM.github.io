@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SP-108 Red: Attack Surface Management</title>
+<meta name="description" content="SP-108 Red, CS 4850 Fall 2026, Kennesaw State University. An open-source attack surface management framework in Go.">
+<style>
+  :root { --bg:#fff; --fg:#1b1f24; --muted:#5b6470; --line:#e2e5e9; --accent:#b3261e; --code:#f5f6f8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171b; --fg:#e6e8eb; --muted:#9aa3ad; --line:#2b3138; --accent:#ff6b5f; --code:#1d2228; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main, header > div, footer { max-width:860px; margin:0 auto; padding:0 20px; }
+  header { border-bottom:1px solid var(--line); padding:48px 0 32px; }
+  .tag { color:var(--accent); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:13px; margin:0; }
+  h1 { font-size:clamp(28px,5vw,40px); line-height:1.15; margin:8px 0 12px; }
+  h2 { font-size:22px; margin:48px 0 12px; padding-top:8px; border-top:1px solid var(--line); }
+  .lead { font-size:18px; color:var(--muted); margin:0 0 20px; max-width:640px; }
+  nav a { margin-right:16px; font-size:14px; }
+  a { color:var(--accent); }
+  .btn { display:inline-block; padding:8px 14px; border:1px solid var(--accent); border-radius:6px; text-decoration:none; font-weight:600; font-size:14px; margin:4px 8px 4px 0; }
+  .btn.primary { background:var(--accent); color:var(--bg); }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.04em; }
+  ol.pipe { padding-left:20px; } ol.pipe li { margin:4px 0; }
+  code, pre { font-family:ui-monospace,Consolas,monospace; font-size:14px; background:var(--code); border-radius:4px; }
+  code { padding:1px 5px; }
+  pre { padding:14px; overflow-x:auto; line-height:1.45; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .card b { display:block; }
+  .card span { color:var(--muted); font-size:14px; }
+  .video { position:relative; aspect-ratio:16/9; background:var(--code); border:1px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--muted); }
+  .video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; border-radius:8px; }
+  footer { color:var(--muted); font-size:14px; padding:48px 20px 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <p class="tag">SP-108 · Red · CS 4850 · Fall 2026</p>
+    <h1>Attack Surface Management (ASM)</h1>
+    <p class="lead">An automated, open-source framework that discovers what a network exposes, saves every scan, and flags what changed since the last one.</p>
+    <a class="btn primary" href="https://github.com/SP-108-Red-ASM/SP-108-Red-ASM">View on GitHub</a>
+    <a class="btn" href="#video">Watch the demo</a>
+    <a class="btn" href="#documents">Read the documents</a>
+    <p style="margin-top:20px"><nav><a href="#about">About</a><a href="#how">How it works</a><a href="#team">Team</a><a href="#documents">Documents</a><a href="#video">Video</a><a href="#setup">Run it</a></nav></p>
+  </div>
+</header>
+
+<main>
+  <section id="about">
+    <h2>About the project</h2>
+    <p>An organization's attack surface never sits still. New hosts, ports, and services appear every month, so a scan from last month is already out of date. Our framework continuously discovers and monitors the assets in an authorized target environment, identifies exposed services and SQL injection weaknesses, and keeps a history of every scan in a database so changes can be detected and reported.</p>
+    <p>It uses only open-source tools and only scans targets listed on an explicit allow-list. If the scope is empty or a target is not listed, the tool refuses to run against it (fail-closed).</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol class="pipe">
+      <li><b>Configure:</b> an allow-list in <code>config.json</code> defines the only targets that may be scanned.</li>
+      <li><b>Discover:</b> Nmap finds live hosts, open ports, and services, using a concurrent Go worker pool.</li>
+      <li><b>Assess:</b> SQLMap, driven through its REST API, tests web endpoints for SQL injection.</li>
+      <li><b>Store:</b> every run is saved to SQLite as a new scan cycle.</li>
+      <li><b>Compare:</b> each cycle is diffed against the previous one to find new or removed hosts, ports, and findings.</li>
+      <li><b>Report:</b> changes and findings are printed and shown in a local web dashboard.</li>
+    </ol>
+    <div class="grid">
+      <div class="card"><b>Go</b><span>Framework, concurrency, single binary</span></div>
+      <div class="card"><b>Nmap</b><span>Host, port, and service discovery</span></div>
+      <div class="card"><b>SQLMap</b><span>SQL injection assessment via REST API</span></div>
+      <div class="card"><b>SQLite</b><span>Scan history (pure-Go driver)</span></div>
+      <div class="card"><b>Python</b><span>Local test web app for safe demos</span></div>
+      <div class="card"><b>Web dashboard</b><span>Browse scan history and changes</span></div>
+    </div>
+  </section>
+
+  <section id="team">
+    <h2>Team</h2>
+    <table>
+      <tr><th>Name</th><th>Role</th></tr>
+      <tr><td>Blaike Ingram</td><td>Team Lead, Testing</td></tr>
+      <tr><td>Jack Vega</td><td>Developer</td></tr>
+      <tr><td>Ian Bliss</td><td>Developer</td></tr>
+      <tr><td>Paul Dimov</td><td>Documentation</td></tr>
+      <tr><td>Professor Sharon Perry</td><td>Instructor / Project Owner</td></tr>
+    </table>
+  </section>
+
+  <section id="documents">
+    <h2>Documents</h2>
+    <table>
+      <tr><th>Deliverable</th><th>Link</th></tr>
+      <tr><td>Development Document</td><td><a href="docs/SP-108-Red-ASM-Development.pdf">PDF</a></td></tr>
+      <tr><td>Presentation slides</td><td><a href="docs/SP-108-Presentation.pdf">PDF</a></td></tr>
+      <!-- TODO: add the final report when it's done:
+      <tr><td>Final Report</td><td><a href="docs/SP-108-Final-Report.pdf">PDF</a></td></tr> -->
+      <tr><td>Source code</td><td><a href="https://github.com/SP-108-Red-ASM/SP-108-Red-ASM">GitHub</a></td></tr>
+    </table>
+  </section>
+
+  <section id="video">
+    <h2>Video demo</h2>
+    <div class="video">
+      <!-- TODO: replace the line below with your YouTube embed, e.g.
+      <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="SP-108 demo" allowfullscreen></iframe> -->
+      Video coming soon
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2>Run it yourself</h2>
+    <p>Needs Go 1.26+ and Nmap. The SQL injection check also needs Python 3 and SQLMap. Only scan systems you own.</p>
+<pre>git clone https://github.com/SP-108-Red-ASM/SP-108-Red-ASM
+cd SP-108-Red-ASM
+cp config.example.json config.json   # edit the scope allow-list
+go build -o asm ./cmd/cli
+./asm            # run a discovery scan (saves a new cycle)
+./asm browse     # open the dashboard at http://localhost:8088</pre>
+  </section>
+</main>
+
+<footer>
+  SP-108 Red · CS 4850 Section 01 · Kennesaw State University · Fall 2026
+</footer>
+</body>
+</html>
